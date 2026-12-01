@@ -1,6 +1,6 @@
 [Setup]
 AppName=PENGUIN
-AppVersion=0.5.0
+AppVersion=1.0.0
 DefaultDirName={autopf}\PENGUIN
 DefaultGroupName=PENGUIN
 OutputDir=..\dist
