@@ -2,7 +2,11 @@ package com.penguin.transfer
 
 import android.annotation.SuppressLint
 import android.content.ContentValues
+import android.content.Context
+import android.net.wifi.WifiManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.Environment
 import android.provider.MediaStore
 import io.flutter.embedding.android.FlutterActivity
@@ -12,8 +16,25 @@ import java.io.File
 import java.io.FileInputStream
 
 class MainActivity : FlutterActivity() {
+    private var hotspotReservation: WifiManager.LocalOnlyHotspotReservation? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "penguin/hotspot")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "start" -> startHotspot(result)
+                    "stop" -> {
+                        try {
+                            hotspotReservation?.close()
+                        } catch (ignored: Exception) {
+                        }
+                        hotspotReservation = null
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "penguin/files")
             .setMethodCallHandler { call, result ->
                 if (call.method == "saveToDownloads") {
@@ -65,5 +86,50 @@ class MainActivity : FlutterActivity() {
             if (c.moveToFirst()) finalName = c.getString(0)
         }
         return finalName
+    }
+
+    @SuppressLint("NewApi", "MissingPermission")
+    private fun startHotspot(result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            result.error("unsupported", "Android 8+ required", null)
+            return
+        }
+        try {
+            hotspotReservation?.close()
+        } catch (ignored: Exception) {
+        }
+        hotspotReservation = null
+        val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+        try {
+            wm.startLocalOnlyHotspot(object : WifiManager.LocalOnlyHotspotCallback() {
+                override fun onStarted(reservation: WifiManager.LocalOnlyHotspotReservation) {
+                    hotspotReservation = reservation
+                    var ssid: String? = null
+                    var pass: String? = null
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        val cfg = reservation.softApConfiguration
+                        ssid = cfg.ssid
+                        pass = cfg.passphrase
+                    } else {
+                        val cfg = reservation.wifiConfiguration
+                        ssid = cfg?.SSID?.removeSurrounding("\"")
+                        pass = cfg?.preSharedKey?.removeSurrounding("\"")
+                    }
+                    result.success(mapOf("ssid" to ssid, "password" to pass))
+                }
+
+                override fun onStopped() {
+                    hotspotReservation = null
+                }
+
+                override fun onFailed(reason: Int) {
+                    result.error("hotspot_failed", "reason=$reason", null)
+                }
+            }, Handler(Looper.getMainLooper()))
+        } catch (e: SecurityException) {
+            result.error("permission", e.message, null)
+        } catch (e: Exception) {
+            result.error("hotspot_failed", e.message, null)
+        }
     }
 }
