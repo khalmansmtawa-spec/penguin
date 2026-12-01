@@ -17,9 +17,31 @@ import java.io.FileInputStream
 
 class MainActivity : FlutterActivity() {
     private var hotspotReservation: WifiManager.LocalOnlyHotspotReservation? = null
+    private var multicastLock: WifiManager.MulticastLock? = null
+
+    @SuppressLint("WifiManagerLeak")
+    private fun acquireMulticastLock() {
+        try {
+            val wm = applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
+            multicastLock = wm.createMulticastLock("penguin-discovery").apply {
+                setReferenceCounted(false)
+                acquire()
+            }
+        } catch (ignored: Exception) {
+        }
+    }
+
+    override fun onDestroy() {
+        try {
+            multicastLock?.release()
+        } catch (ignored: Exception) {
+        }
+        super.onDestroy()
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        acquireMulticastLock()
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "penguin/hotspot")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
