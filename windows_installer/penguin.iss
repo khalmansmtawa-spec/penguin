@@ -16,4 +16,9 @@ Source: "..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: recurs
 Name: "{group}\PENGUIN"; Filename: "{app}\transfer.exe"
 Name: "{autodesktop}\PENGUIN"; Filename: "{app}\transfer.exe"
 [Run]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""PENGUIN"""; Flags: runhidden
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""PENGUIN"" dir=in action=allow program=""{app}\transfer.exe"" enable=yes profile=any"; Flags: runhidden
 Filename: "{app}\transfer.exe"; Description: "Fungua PENGUIN"; Flags: nowait postinstall skipifsilent
+
+[UninstallRun]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""PENGUIN"""; Flags: runhidden
