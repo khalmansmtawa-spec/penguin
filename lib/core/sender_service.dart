@@ -78,10 +78,58 @@ class SenderService {
     return found.values.toList();
   }
 
+  /// Njia mbadala ya kutafuta: inajaribu kila IP ya x.y.z.1-254 kwenye mitandao
+  /// ya kifaa hiki kwa kuuliza /hello kwenye port ya PENGUIN.
+  static Future<List<FoundDevice>> scanSubnets(
+      {Duration timeout = const Duration(milliseconds: 700)}) async {
+    final ips = await listLocalIps();
+    final mine = ips.toSet();
+    final prefixes = <String>{};
+    for (final ip in ips) {
+      final p = ip.split('.');
+      if (p.length == 4) prefixes.add('${p[0]}.${p[1]}.${p[2]}');
+    }
+    final found = <String, FoundDevice>{};
+    for (final prefix in prefixes) {
+      final hosts = <String>[
+        for (var i = 1; i < 255; i++) '$prefix.$i',
+      ].where((h) => !mine.contains(h)).toList();
+      for (var i = 0; i < hosts.length; i += 64) {
+        final batch = hosts.skip(i).take(64);
+        final res = await Future.wait(batch.map((h) => _probe(h, timeout)));
+        for (final d in res) {
+          if (d != null) found[d.address] = d;
+        }
+      }
+    }
+    return found.values.toList();
+  }
+
+  static Future<FoundDevice?> _probe(String host, Duration timeout) async {
+    final client = HttpClient()..connectionTimeout = timeout;
+    try {
+      final req = await client.getUrl(
+          Uri(scheme: 'http', host: host, port: kHttpPort, path: '/hello'));
+      final res = await req.close().timeout(timeout * 4);
+      final body = await res.transform(utf8.decoder).join();
+      final m = jsonDecode(body);
+      if (m is Map && m['app'] == kAppId) {
+        return FoundDevice(m['name']?.toString() ?? 'Kifaa', host, kHttpPort);
+      }
+    } catch (_) {}
+    finally {
+      client.close(force: true);
+    }
+    return null;
+  }
+
   /// Tafuta vifaa, kisha jaribu kila kimoja kwa OTP hadi kimoja ikubali.
   static Future<PairResult> discoverAndPair(String otp, String myName,
       {int? reversePort, String? reverseToken}) async {
-    final devices = await discover();
+    var devices = await discover();
+    // UDP broadcast mara nyingi inazuiwa (firewall, router, hotspot).
+    // Njia mbadala: tafuta moja kwa moja kwa HTTP kwenye mtandao wote wa ndani.
+    if (devices.isEmpty) devices = await scanSubnets();
     if (devices.isEmpty) return PairResult.failure('no_device');
     PairResult last = PairResult.failure('no_device');
     for (final d in devices) {
