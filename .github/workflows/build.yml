@@ -20,6 +20,11 @@ jobs:
           cache: true
       - name: Generate Android platform files
         run: flutter create --platforms=android --org com.penguin --project-name transfer .
+      - name: Install native Android code (save to Downloads)
+        run: |
+          find android/app/src/main -name 'MainActivity.*' -delete
+          mkdir -p android/app/src/main/kotlin/com/penguin/transfer
+          cp android_native/MainActivity.kt android/app/src/main/kotlin/com/penguin/transfer/MainActivity.kt
       - name: Configure manifest (label + network permissions)
         run: |
           M=android/app/src/main/AndroidManifest.xml
