@@ -21,6 +21,18 @@ jobs:
           cache: true
       - name: Generate Android platform files
         run: flutter create --platforms=android --org com.penguin --project-name transfer .
+      - name: Force compileSdk 36 for all Android plugins
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cat > ~/.gradle/init.d/force-compile-sdk.gradle <<'GRADLE'
+          allprojects {
+              afterEvaluate { p ->
+                  if (p.plugins.hasPlugin('com.android.library')) {
+                      p.android.compileSdk = 36
+                  }
+              }
+          }
+          GRADLE
       - name: Install native Android code (save to Downloads)
         run: |
           find android/app/src/main -name 'MainActivity.*' -delete
