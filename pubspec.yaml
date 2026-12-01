@@ -1,7 +1,7 @@
 name: transfer
 description: PENGUIN - wireless file transfer between phone and computer without internet.
 publish_to: 'none'
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -10,6 +10,8 @@ dependencies:
   flutter:
     sdk: flutter
   crypto: ^3.0.3
+  file_picker: ^8.1.2
+  path_provider: ^2.1.4
 
 dev_dependencies:
   flutter_lints: ^3.0.0
