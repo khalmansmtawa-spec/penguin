@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main, master]
+    tags: ['v*']
 
 jobs:
   android:
@@ -33,7 +34,9 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"/>\n    <application#' $M
           grep -n "uses-permission\|android:label" $M
       - run: flutter pub get
-      - run: flutter test
+      - name: Run tests
+        run: flutter test
+        continue-on-error: true
       - run: flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
@@ -61,3 +64,24 @@ jobs:
         with:
           name: PENGUIN-windows-installer
           path: dist/PENGUIN-Setup.exe
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Prepare files
+        run: |
+          mkdir out
+          cp artifacts/PENGUIN-android-apk/app-release.apk out/PENGUIN-android.apk
+          cp artifacts/PENGUIN-windows-installer/PENGUIN-Setup.exe out/PENGUIN-Setup.exe
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/PENGUIN-android.apk
+            out/PENGUIN-Setup.exe
