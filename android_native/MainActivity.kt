@@ -40,13 +40,14 @@ class MainActivity : FlutterActivity() {
                 if (call.method == "saveToDownloads") {
                     val path = call.argument<String>("path")
                     val name = call.argument<String>("name")
+                    val subdir = call.argument<String>("subdir") ?: ""
                     if (path == null || name == null) {
                         result.error("bad_args", "missing arguments", null)
                         return@setMethodCallHandler
                     }
                     Thread {
                         try {
-                            val saved = saveToDownloads(File(path), name)
+                            val saved = saveToDownloads(File(path), name, subdir)
                             runOnUiThread { result.success(saved) }
                         } catch (e: Exception) {
                             runOnUiThread { result.error("save_failed", e.message, null) }
@@ -59,13 +60,13 @@ class MainActivity : FlutterActivity() {
     }
 
     @SuppressLint("NewApi")
-    private fun saveToDownloads(src: File, name: String): String {
+    private fun saveToDownloads(src: File, name: String, subdir: String): String {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             throw Exception("android_too_old")
         }
         val values = ContentValues().apply {
             put(MediaStore.Downloads.DISPLAY_NAME, name)
-            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/PENGUIN")
+            put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/PENGUIN" + (if (subdir.isEmpty()) "" else "/$subdir"))
             put(MediaStore.Downloads.IS_PENDING, 1)
         }
         val resolver = contentResolver
