@@ -8,6 +8,13 @@ Hamisha faili kati ya simu/tablet na kompyuta bila internet.
 - Hotspot ya PENGUIN (Android) na kuunganisha Wi-Fi (Windows)
 - Kutuma faili nyingi, folda nzima (Windows), historia, kujaribu tena
 
+## Usasishaji wa kiotomatiki
+App inaangalia GitHub Releases ikifunguliwa (inahitaji internet na repo iwe public).
+Toleo jipya likikuta, kadi ya "SASISHA" inaonekana: Windows inasakinisha kimya kimya (UAC mara moja),
+Android inafungua kisakinishi (mtumiaji anabonyeza "Install" mara moja).
+Kutoa sasisho: tengeneza Release yenye tag mpya `vX.Y.Z` (kubwa kuliko la zamani). Namba ya toleo
+ndani ya app inachukuliwa kutoka kwenye tag, hakuna haja ya kubadilisha pubspec.
+
 ## Kutoa toleo
 1. Actions -> Build PENGUIN -> Run workflow: unapata APK na installer kama Artifacts.
 2. Kwa Release: tengeneza tag, mfano `v1.0.0` (GitHub -> Releases -> Draft new release -> tag `v1.0.0`).
