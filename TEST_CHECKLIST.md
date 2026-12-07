@@ -58,3 +58,12 @@ Tumia simu moja ya Android na kompyuta moja ya Windows (tablet ikiwezekana).
 - [ ] POKEA ikiwa kwenye Wi-Fi ya router: hotspot ya OTP bado inawashwa; kifaa cha TUMA kisicho kwenye Wi-Fi hiyo kinaunganika kwa OTP.
 - [ ] POKEA kwenye Android 8/9: njia ya zamani (QR/SSID/password) inaendelea kufanya kazi.
 - [ ] Toka kwenye POKEA -> hotspot ya OTP inazimwa. Toka kwenye TUMA -> Android inaachia mtandao.
+
+## Hatua ya 4: kuwasha Wi-Fi / hotspot kwa lazima
+- [ ] Android: zima Wi-Fi, bonyeza POKEA -> kisanduku cha Wi-Fi cha mfumo kinatokea, gusa swichi -> app inaendelea yenyewe na hotspot inawashwa.
+- [ ] Android: zima Wi-Fi, bonyeza TUMA + OTP -> kisanduku cha Wi-Fi kinatokea, kisha inajiunganisha yenyewe.
+- [ ] Android: zima Location, POKEA/TUMA -> ukurasa wa Location unafunguka, washa, rudi kwenye app -> inaendelea.
+- [ ] Android: ukiwa kwenye POKEA zima Wi-Fi -> ndani ya sekunde ~5 kisanduku kinatokea tena (inalazimisha).
+- [ ] Windows: zima Wi-Fi (Airplane mode au swichi ya programu), TUMA + OTP -> Wi-Fi inawaka yenyewe kisha inajiunganisha.
+- [ ] Windows POKEA + simu TUMA: simu inawasha hotspot yake, kompyuta inajiunganisha yenyewe, kisha inaunganisha kwa OTP.
+- [ ] Windows ikiwa na swichi ya vifaa (kibodi) iliyozima Wi-Fi: ujumbe wa kosa unaeleweka (programu haiwezi kuwasha).
