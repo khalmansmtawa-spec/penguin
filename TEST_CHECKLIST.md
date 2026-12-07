@@ -67,3 +67,15 @@ Tumia simu moja ya Android na kompyuta moja ya Windows (tablet ikiwezekana).
 - [ ] Windows: zima Wi-Fi (Airplane mode au swichi ya programu), TUMA + OTP -> Wi-Fi inawaka yenyewe kisha inajiunganisha.
 - [ ] Windows POKEA + simu TUMA: simu inawasha hotspot yake, kompyuta inajiunganisha yenyewe, kisha inaunganisha kwa OTP.
 - [ ] Windows ikiwa na swichi ya vifaa (kibodi) iliyozima Wi-Fi: ujumbe wa kosa unaeleweka (programu haiwezi kuwasha).
+
+## Hatua ya 5: simu ya zamani (Android 5-9) kama TUMA
+- [ ] Simu ya Android 8/9 ya TUMA + OTP kutoka simu ya Android 10+ ya POKEA -> inajiunganisha yenyewe bila kisanduku chochote na kuunganisha.
+- [ ] Ikiisha kuunganika, kutuma faili kunafanya kazi (data ya simu isitumike kimakosa).
+- [ ] Kutoka kwenye TUMA -> simu inarudi kwenye Wi-Fi yake ya awali.
+- [ ] POKEA ya Android 8/9 na TUMA ya Android 8/9: bado inahitaji njia ya mkono (QR/SSID/password) kwa sababu Android ya zamani haiwezi kutengeneza hotspot yenye password tunayochagua.
+
+## Hatua ya 6: usumbufu mdogo
+- [ ] Android 13+: POKEA na TUMA hazifungui ukurasa wa Location (haihitajiki tena).
+- [ ] Android 12 na chini: Location ikiwa imezimwa, ukurasa unafunguka mara moja tu, kisha app inaendelea.
+- [ ] Android 5-9 (TUMA) na Windows (TUMA): hakuna kisanduku chochote, OTP tu.
+- [ ] Android 10+ (TUMA): kisanduku kimoja cha mfumo cha \"Connect\" (Android haiwezi kuondolewa).
