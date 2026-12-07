@@ -48,3 +48,13 @@ Tumia simu moja ya Android na kompyuta moja ya Windows (tablet ikiwezekana).
 - [ ] Bonyeza SASISHA (Windows): UAC inaonekana, app inajifunga na kufunguka upya na toleo jipya.
 - [ ] Bila internet: hakuna kosa, app inafanya kazi kama kawaida.
 - [ ] "Angalia sasisho" mwenyewe: ujumbe sahihi (hakuna jipya / imeshindwa).
+
+## Hatua ya 3: kuunganisha kwa OTP tu (bila QR)
+- [ ] Simu A (Android 10+): POKEA -> hotspot ya `DIRECT-PG-PENGUIN` inawashwa yenyewe (Wi-Fi iwe imewashwa, Location imeruhusiwa).
+- [ ] Simu B (Android 10+): TUMA + OTP -> kisanduku cha mfumo cha kuruhusu kinaonekana, bonyeza Connect -> "Imeunganishwa!" bila kuscan QR.
+- [ ] Windows: TUMA + OTP -> inajiunganisha yenyewe kwenye hotspot ya POKEA kisha inaunganisha.
+- [ ] OTP inapobadilika (dakika 2 au "OTP mpya"), hotspot inaundwa upya na OTP mpya; OTP ya zamani haiunganishi tena.
+- [ ] OTP isiyo sahihi: ujumbe wa OTP si sahihi (si "imeshindwa kujiunganisha").
+- [ ] POKEA ikiwa kwenye Wi-Fi ya router: hotspot ya OTP bado inawashwa; kifaa cha TUMA kisicho kwenye Wi-Fi hiyo kinaunganika kwa OTP.
+- [ ] POKEA kwenye Android 8/9: njia ya zamani (QR/SSID/password) inaendelea kufanya kazi.
+- [ ] Toka kwenye POKEA -> hotspot ya OTP inazimwa. Toka kwenye TUMA -> Android inaachia mtandao.
