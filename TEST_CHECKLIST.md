@@ -30,3 +30,21 @@ Tumia simu moja ya Android na kompyuta moja ya Windows (tablet ikiwezekana).
 
 ## E. Historia
 - [ ] HISTORIA inaonyesha faili zilizotumwa na kupokelewa
+
+## Hatua ya 1 (v1.1.0): mtandao wa kiotomatiki
+- [ ] Simu A: zima Wi-Fi na hotspot, fungua POKEA -> hotspot inawashwa yenyewe na QR/SSID/password vinaonekana.
+- [ ] Simu A ikiwa kwenye Wi-Fi tayari -> hotspot haiwashwi, IP inaonekana.
+- [ ] Toka kwenye POKEA -> hotspot ya kiotomatiki inazimwa.
+- [ ] Zima hotspot kwa mkono wakati POKEA iko wazi -> inawashwa tena ndani ya sekunde ~5 (hadi mara 3).
+- [ ] Kataa ruhusa ya Location -> ujumbe wa kosa + kitufe cha JARIBU TENA.
+- [ ] TUMA bila Wi-Fi -> ujumbe wa "hujaunganishwa kwenye Wi-Fi" mara moja (si kusubiri).
+- [ ] TUMA: unganisha hotspot kuchelewa sekunde chache -> inajaribu tena yenyewe (1/3, 2/3, 3/3).
+
+## Usasishaji wa kiotomatiki (v1.2.0)
+- [ ] Sakinisha v1.2.0 (Android: ondoa toleo la zamani kwanza, ufunguo wa kusaini umebadilika; baada ya hapo masasisho yote yanaingia juu ya yaliyopo).
+- [ ] Tengeneza Release v1.2.1 (tag) -> subiri Actions imalize.
+- [ ] Fungua v1.2.0 ikiwa na internet -> kadi "Toleo jipya 1.2.1" inaonekana.
+- [ ] Bonyeza SASISHA (Android): inapakua, inaomba ruhusa ya "Install unknown apps" mara ya kwanza, kisha inasakinisha.
+- [ ] Bonyeza SASISHA (Windows): UAC inaonekana, app inajifunga na kufunguka upya na toleo jipya.
+- [ ] Bila internet: hakuna kosa, app inafanya kazi kama kawaida.
+- [ ] "Angalia sasisho" mwenyewe: ujumbe sahihi (hakuna jipya / imeshindwa).
