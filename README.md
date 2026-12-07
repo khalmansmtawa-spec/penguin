@@ -7,6 +7,7 @@ Hamisha faili kati ya simu/tablet na kompyuta bila internet.
 - Data inasimbwa (X25519 + ChaCha20-Poly1305)
 - Hotspot ya PENGUIN (Android) na kuunganisha Wi-Fi (Windows)
 - Kuunganisha kwa OTP tu: POKEA (Android 10+) inawasha hotspot `DIRECT-PG-PENGUIN` ambayo password yake inatokana na OTP; TUMA inajiunganisha yenyewe (hakuna QR)
+- Kuwasha Wi-Fi/Location/hotspot kwa lazima kulingana na TUMA au POKEA (Android inahitaji kugusa swichi mara moja Android 10+; Windows inawasha yenyewe)
 - Kutuma faili nyingi, folda nzima (Windows), historia, kujaribu tena
 
 ## Usasishaji wa kiotomatiki
