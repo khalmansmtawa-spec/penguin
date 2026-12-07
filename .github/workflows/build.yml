@@ -19,6 +19,18 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Version from tag
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "BUILD_ARGS=--build-name=${GITHUB_REF_NAME#v} --build-number=${{ github.run_number }}" >> "$GITHUB_ENV"
+          else
+            echo "BUILD_ARGS=" >> "$GITHUB_ENV"
+          fi
+      - name: Use fixed signing key (needed so Android accepts updates)
+        run: |
+          mkdir -p ~/.android
+          cp android_native/debug.keystore ~/.android/debug.keystore
       - name: Generate Android platform files
         run: flutter create --platforms=android --org com.penguin --project-name transfer .
       - name: Force compileSdk 36 for all Android plugins
@@ -38,6 +50,8 @@ jobs:
           find android/app/src/main -name 'MainActivity.*' -delete
           mkdir -p android/app/src/main/kotlin/com/penguin/transfer
           cp android_native/MainActivity.kt android/app/src/main/kotlin/com/penguin/transfer/MainActivity.kt
+          mkdir -p android/app/src/main/res/xml
+          cp android_native/file_paths.xml android/app/src/main/res/xml/file_paths.xml
       - name: Configure manifest (label + network permissions)
         run: |
           M=android/app/src/main/AndroidManifest.xml
@@ -45,11 +59,29 @@ jobs:
           sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>\n    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>\n    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>\n    <application#' $M
           sed -i 's#<application#<uses-permission android:name="android.permission.CHANGE_WIFI_STATE"/>\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>\n    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES"/>\n    <application#' $M
           grep -n "uses-permission\|android:label" $M
+      - name: Configure manifest (in-app updates)
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          perm = '<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application'
+          prov = ('<provider android:name="androidx.core.content.FileProvider" '
+                  'android:authorities="${applicationId}.fileprovider" '
+                  'android:exported="false" android:grantUriPermissions="true">'
+                  '<meta-data android:name="android.support.FILE_PROVIDER_PATHS" '
+                  'android:resource="@xml/file_paths"/></provider>\n    </application>')
+          s = s.replace('<application', perm, 1)
+          s = s.replace('</application>', prov, 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          grep -n "REQUEST_INSTALL\|provider" android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - name: Run tests
         run: flutter test
         continue-on-error: true
-      - run: flutter build apk --release
+      - name: Build APK
+        shell: bash
+        run: flutter build apk --release $BUILD_ARGS --dart-define=UPDATE_REPO=${{ github.repository }}
       - uses: actions/upload-artifact@v4
         with:
           name: PENGUIN-android-apk
@@ -63,15 +95,27 @@ jobs:
         with:
           channel: stable
           cache: true
+      - name: Version from tag
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            echo "BUILD_ARGS=--build-name=${GITHUB_REF_NAME#v} --build-number=${{ github.run_number }}" >> "$GITHUB_ENV"
+            echo "APP_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            echo "BUILD_ARGS=" >> "$GITHUB_ENV"
+            echo "APP_VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')" >> "$GITHUB_ENV"
+          fi
       - name: Generate Windows platform files
         run: flutter create --platforms=windows --org com.penguin --project-name transfer .
       - run: flutter pub get
-      - run: flutter build windows --release
+      - name: Build Windows app
+        shell: bash
+        run: flutter build windows --release $BUILD_ARGS --dart-define=UPDATE_REPO=${{ github.repository }}
       - name: Build installer (Inno Setup)
         shell: pwsh
         run: |
           choco install innosetup -y --no-progress
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" windows_installer\penguin.iss
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "/DMyVersion=$env:APP_VERSION" windows_installer\penguin.iss
       - uses: actions/upload-artifact@v4
         with:
           name: PENGUIN-windows-installer
