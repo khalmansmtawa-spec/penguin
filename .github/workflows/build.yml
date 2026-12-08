@@ -52,6 +52,12 @@ jobs:
           cp android_native/MainActivity.kt android/app/src/main/kotlin/com/penguin/transfer/MainActivity.kt
           mkdir -p android/app/src/main/res/xml
           cp android_native/file_paths.xml android/app/src/main/res/xml/file_paths.xml
+      - name: Install app icon + launch splash (logo)
+        run: |
+          # Futa icons za Flutter za kawaida, weka za PENGUIN (legacy + adaptive) na skrini ya kufungua
+          rm -f android/app/src/main/res/mipmap-*/ic_launcher*.png android/app/src/main/res/mipmap-*/ic_launcher*.xml
+          cp -r android_native/res/* android/app/src/main/res/
+          ls -R android/app/src/main/res | grep -i "ic_launcher\|launch_background\|splash" || true
       - name: Configure manifest (label + network permissions)
         run: |
           M=android/app/src/main/AndroidManifest.xml
@@ -115,6 +121,9 @@ jobs:
           fi
       - name: Generate Windows platform files
         run: flutter create --platforms=windows --org com.penguin --project-name transfer .
+      - name: Install app icon (logo)
+        shell: bash
+        run: cp windows_installer/penguin.ico windows/runner/resources/app_icon.ico
       - run: flutter pub get
       - name: Build Windows app
         shell: bash
