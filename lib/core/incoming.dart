@@ -1,0 +1,225 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'crypto_session.dart';
+import 'file_access.dart';
+import 'history.dart';
+import 'protocol.dart';
+import 'i18n.dart';
+
+enum TransferState { running, done, failed }
+
+class ReceivedFile {
+  ReceivedFile(this.name, this.total);
+  final String name;
+  final int total;
+  int received = 0;
+  TransferState state = TransferState.running;
+  String? note;
+
+  /// Njia kamili ya faili baada ya kuhifadhiwa (ili liweze kufunguliwa).
+  String? path;
+}
+
+Future<void> writeJson(HttpRequest req, int code, Map<String, Object?> body) async {
+  req.response.statusCode = code;
+  req.response.headers.contentType = ContentType.json;
+  req.response.write(jsonEncode(body));
+  await req.response.close();
+}
+
+/// Inapokea faili zilizosimbwa (PUT /upload), kuzifungua na kuzihifadhi.
+/// Inatumika na pande zote mbili.
+class IncomingFiles extends ChangeNotifier {
+  static const MethodChannel _channel = MethodChannel('penguin/files');
+
+  Directory? dir;
+  final List<ReceivedFile> transfers = <ReceivedFile>[];
+
+  Future<void> init() async {
+    dir ??= await resolveSaveDir();
+  }
+
+  /// Mahali faili zinapohifadhiwa kwa mtumiaji kuelewa.
+  String get locationLabel =>
+      Platform.isAndroid ? 'Downloads/PENGUIN' : (dir?.path ?? '');
+
+  Future<void> handleUpload(HttpRequest req, String? token, Uint8List? key) async {
+    final given = req.headers.value('x-token') ?? '';
+    if (token == null || key == null || !constantTimeEquals(token, given)) {
+      await writeJson(req, 401, {'ok': false, 'error': 'unauthorized'});
+      return;
+    }
+    final d = dir;
+    if (d == null) {
+      await writeJson(req, 500, {'ok': false, 'error': 'no_save_dir'});
+      return;
+    }
+    final q = req.uri.queryParameters;
+    final rawName = q['name'] ?? 'file';
+    final fid = q['fid'] ?? '';
+    final size = int.tryParse(q['size'] ?? '');
+    if (size == null || size < 0 || fid.isEmpty) {
+      await writeJson(req, 400, {'ok': false, 'error': 'bad_request'});
+      return;
+    }
+
+    final sep = Platform.pathSeparator;
+    final parts = sanitizeRelativePath(rawName);
+    final safe = parts.last;
+    final subParts = parts.sublist(0, parts.length - 1);
+    final subdir = subParts.join('/');
+    final folder = Directory(subParts.isEmpty ? d.path : '${d.path}$sep${subParts.join(sep)}');
+    await folder.create(recursive: true);
+
+    String full(String f) => '${folder.path}$sep$f';
+    var name = safe;
+    var n = 1;
+    while (File(full(name)).existsSync() || File('${full(name)}.penguin-part').existsSync()) {
+      name = numberedName(safe, n++);
+    }
+    final target = File(full(name));
+    final tmp = File('${target.path}.penguin-part');
+    final shown = subdir.isEmpty ? name : '$subdir/$name';
+
+    final item = ReceivedFile(shown, size);
+    transfers.insert(0, item);
+    notifyListeners();
+
+    final sink = tmp.openWrite();
+    final sw = Stopwatch()..start();
+    var lastNotify = 0;
+    var finished = false;
+    try {
+      final fileKey = await deriveFileKey(key, fid, rawName, size);
+      await for (final chunk in decryptStream(req, fileKey)) {
+        sink.add(chunk);
+        item.received += chunk.length;
+        if (sw.elapsedMilliseconds - lastNotify > 150) {
+          lastNotify = sw.elapsedMilliseconds;
+          notifyListeners();
+        }
+      }
+      await sink.flush();
+      await sink.close();
+      if (item.received != size) {
+        if (tmp.existsSync()) await tmp.delete();
+        await _finish(item, shown, ok: false);
+        finished = true;
+        await writeJson(req, 400, {'ok': false, 'error': 'size_mismatch'});
+        return;
+      }
+      await tmp.rename(target.path);
+
+      if (Platform.isAndroid) {
+        // Hamisha kwenye Downloads/PENGUIN ya simu (MediaStore).
+        try {
+          final savedName = await _channel.invokeMethod<String>('saveToDownloads',
+              {'path': target.path, 'name': name, 'subdir': subdir});
+          await target.delete();
+          item.path = '${FileAccess.androidReceivedDir}${subdir.isEmpty ? '' : '/$subdir'}/${savedName ?? name}';
+        } catch (_) {
+          item.path = target.path;
+          item.note = tr('Imehifadhiwa kwenye folda ya app: {0}', [target.path]);
+        }
+      } else {
+        item.path = target.path;
+      }
+
+      await _finish(item, shown, ok: true);
+      finished = true;
+      await writeJson(req, 200, {'ok': true, 'saved': shown, 'size': item.received});
+    } catch (_) {
+      try {
+        await sink.close();
+      } catch (_) {}
+      try {
+        if (tmp.existsSync()) await tmp.delete();
+      } catch (_) {}
+      if (!finished) await _finish(item, shown, ok: false);
+      try {
+        await writeJson(req, 500, {'ok': false, 'error': 'write_failed'});
+      } catch (_) {}
+    }
+  }
+
+  Future<void> _finish(ReceivedFile item, String shown, {required bool ok}) async {
+    item.state = ok ? TransferState.done : TransferState.failed;
+    notifyListeners();
+    await History.add(HistoryEntry(
+      name: shown,
+      size: item.total,
+      outgoing: false,
+      ok: ok,
+      time: DateTime.now().millisecondsSinceEpoch,
+      path: ok ? item.path : null,
+    ));
+  }
+}
+
+/// Folda ya kuhifadhi: Downloads/PENGUIN (kompyuta) au folda ya app (Android, kabla ya kuhamishwa).
+Future<Directory> resolveSaveDir() async {
+  Directory? base;
+  try {
+    base = await getDownloadsDirectory();
+  } catch (_) {}
+  if (base == null && Platform.isAndroid) {
+    try {
+      base = await getExternalStorageDirectory();
+    } catch (_) {}
+  }
+  base ??= await getApplicationDocumentsDirectory();
+  final d = Directory('${base.path}${Platform.pathSeparator}PENGUIN');
+  await d.create(recursive: true);
+  return d;
+}
+
+/// Seva ndogo upande wa TUMA ili mpokeaji naye aweze kutuma faili kurudi.
+class ReverseListener {
+  ReverseListener(this.incoming);
+
+  final IncomingFiles incoming;
+  final String token = generateNonce();
+
+  /// Ufunguo wa kikao; unawekwa baada ya kuunganishwa.
+  Uint8List? key;
+  HttpServer? _http;
+
+  int get port => _http?.port ?? 0;
+
+  Future<bool> start() async {
+    try {
+      await incoming.init();
+      _http = await HttpServer.bind(InternetAddress.anyIPv4, 0);
+      _http!.idleTimeout = const Duration(minutes: 10);
+      _http!.listen(_handle, onError: (_) {});
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _handle(HttpRequest req) async {
+    try {
+      if (req.method == 'PUT' && req.uri.path == '/upload') {
+        await incoming.handleUpload(req, token, key);
+      } else {
+        await writeJson(req, 404, {'ok': false, 'error': 'not_found'});
+      }
+    } catch (_) {
+      try {
+        await writeJson(req, 500, {'ok': false, 'error': 'server_error'});
+      } catch (_) {}
+    }
+  }
+
+  Future<void> stop() async {
+    await _http?.close(force: true);
+    _http = null;
+  }
+}
