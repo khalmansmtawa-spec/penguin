@@ -89,3 +89,10 @@ Tumia simu moja ya Android na kompyuta moja ya Windows (tablet ikiwezekana).
 - [ ] Windows: drives (C:, D:...) na Downloads/Documents/Desktop zinaonekana; faili linafunguka.
 - [ ] Kitufe cha "Chagua faili la kufungua" (juu kulia) kinafungua faili lolote.
 - [ ] HISTORIA: gusa faili lililopokelewa, linafunguka.
+
+## FAILI ZANGU v1.4 (orodha moja ya faili zote)
+- [ ] Kufungua FAILI ZANGU kunaonyesha faili zote mara moja (hakuna tabs), mpya kwanza, pamoja na zilizofichwa (mf. .nomedia, .thumbnails).
+- [ ] Mstari wa maendeleo juu unaonekana wakati wa kutafuta; hesabu ya faili inaongezeka.
+- [ ] Picha zinaonyesha picha halisi kama icon; video zinaonyesha frame + alama ya play (Android); PDF/DOCX/ZIP/APK zina icon yenye rangi na alama.
+- [ ] Aina ya faili (Picha, Video, Sauti, PDF...) inaonekana chini ya jina kabla ya kufungua.
+- [ ] Windows: video zinaonyesha icon ya video (picha ya frame ni ya Android tu).
