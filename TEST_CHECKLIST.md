@@ -96,3 +96,23 @@ Tumia simu moja ya Android na kompyuta moja ya Windows (tablet ikiwezekana).
 - [ ] Picha zinaonyesha picha halisi kama icon; video zinaonyesha frame + alama ya play (Android); PDF/DOCX/ZIP/APK zina icon yenye rangi na alama.
 - [ ] Aina ya faili (Picha, Video, Sauti, PDF...) inaonekana chini ya jina kabla ya kufungua.
 - [ ] Windows: video zinaonyesha icon ya video (picha ya frame ni ya Android tu).
+
+## Kicheza video na sauti (v1.5.0)
+- [ ] Build ya Android na Windows zinapita (media_kit inapakua maktaba za libmpv wakati wa build; ikishindwa, nitumie kosa lote).
+- [ ] FAILI ZANGU -> bonyeza video (mp4, mkv, avi, mov): inacheza ndani ya app, picha na sauti zote.
+- [ ] Video ya 1080p/4K: inacheza laini bila kukatika (Android: hardware decoding; Windows: GPU).
+- [ ] Gusa mara mbili kulia/kushoto (simu): inaruka sekunde 10; kuteleza kwa kidole mlalo: kutafuta; kuteleza wima upande wa kulia: sauti.
+- [ ] Windows: Space (cheza/simamisha), mishale (tafuta/sauti), F au F11 (skrini nzima), M (nyamazisha), N/P (inayofuata/iliyopita), [ ] (kasi), Esc.
+- [ ] Skrini nzima inaingia na kutoka vizuri (Android inazunguka kwa video pana).
+- [ ] MKV yenye nyimbo nyingi za sauti/manukuu: menyu ya Sauti (lugha) na Manukuu zinaonyesha na kubadilisha.
+- [ ] Faili la .srt lenye jina sawa na video lipo folda moja: manukuu yanaonekana yenyewe; "Pakia faili la manukuu..." inafanya kazi.
+- [ ] Kasi 0.5x hadi 3x: sauti haibadiliki sauti nyembamba/nzito (pitch correction).
+- [ ] Funga video katikati, ifungue tena: inaendelea ilipoishia.
+- [ ] Video zinazofuata kwenye folda moja zinacheza moja kwa moja (kitufe cha inayofuata/iliyopita).
+- [ ] Zaidi -> "Ubora wa juu wa picha (GPU)": washa/zima, picha inabadilika bila kukwama.
+- [ ] Faili la sauti (mp3, flac, m4a, ogg, opus, wav): linafunguka kwenye skrini ya "Inacheza sasa", picha ya albamu inaonekana ikiwa imo ndani ya faili.
+- [ ] Sauti: Equalizer (presets na slider), ReplayGain, kasi, changanya, rudia, kipima muda cha kulala vinafanya kazi.
+- [ ] Nyimbo za folda moja zinacheza mfululizo bila ukimya katikati (gapless).
+- [ ] Sauti ikiendelea skrini ikizimwa (Android): angalia na nitumie matokeo (haina notification ya kudhibiti bado).
+- [ ] Faili isiyochezeka: ujumbe wa kosa + kitufe cha FUNGUA kwa app nyingine.
+- [ ] Ukubwa wa APK mpya (utaongezeka kwa sababu ya maktaba za video) - sawa kwa matumizi?
