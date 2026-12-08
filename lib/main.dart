@@ -1,0 +1,271 @@
+import 'package:flutter/material.dart';
+
+import 'screens/history_screen.dart';
+import 'screens/network_screen.dart';
+import 'screens/receive_screen.dart';
+import 'screens/send_screen.dart';
+import 'screens/update_dialog.dart';
+import 'core/updater.dart';
+
+void main() => runApp(const PenguinApp());
+
+class PenguinApp extends StatelessWidget {
+  const PenguinApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'PENGUIN',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0B5FA5)),
+        useMaterial3: true,
+      ),
+      home: const SplashGate(child: HomePage()),
+    );
+  }
+}
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  String _version = '';
+  UpdateInfo? _update;
+  bool _checking = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadVersion();
+    // Angalia sasisho kimya kimya app ikifunguliwa (inahitaji internet; ikikosa, hakuna kinachotokea).
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkUpdate(silent: true));
+  }
+
+  Future<void> _loadVersion() async {
+    final v = await Updater.currentVersion();
+    if (mounted) setState(() => _version = v);
+  }
+
+  Future<void> _checkUpdate({required bool silent}) async {
+    if (_checking) return;
+    setState(() => _checking = true);
+    final r = await Updater.check();
+    if (!mounted) return;
+    setState(() {
+      _checking = false;
+      if (r.status == UpdateStatus.available) _update = r.info;
+    });
+    if (silent) return;
+    String? msg;
+    switch (r.status) {
+      case UpdateStatus.disabled:
+        msg = 'Usasishaji haujawashwa kwenye toleo hili (jenga kupitia GitHub Actions).';
+        break;
+      case UpdateStatus.upToDate:
+        msg = 'Una toleo la hivi karibuni.';
+        break;
+      case UpdateStatus.failed:
+        msg = 'Imeshindwa kuangalia sasisho. Hakikisha una internet.';
+        break;
+      case UpdateStatus.available:
+        break;
+    }
+    if (msg != null) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+    }
+  }
+
+  Future<void> _startUpdate() async {
+    final u = _update;
+    if (u == null) return;
+    await UpdateDialog.show(context, u);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('PENGUIN'),
+        backgroundColor: cs.primary,
+        foregroundColor: cs.onPrimary,
+      ),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (_update != null) ...[
+                    Card(
+                      color: cs.primaryContainer,
+                      child: ListTile(
+                        leading: Icon(Icons.system_update, color: cs.onPrimaryContainer),
+                        title: Text('Toleo jipya ${_update!.version} linapatikana'),
+                        subtitle: _version.isEmpty ? null : Text('Sasa una $_version'),
+                        trailing: FilledButton(
+                            onPressed: _startUpdate, child: const Text('SASISHA')),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                  ],
+                  Icon(Icons.swap_horiz_rounded, size: 96, color: cs.primary),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'Hamisha faili kati ya simu na kompyuta\nbila internet',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 18),
+                  ),
+                  const SizedBox(height: 40),
+                  FilledButton.icon(
+                    onPressed: () => _open(context, const SendScreen()),
+                    icon: const Icon(Icons.call_made),
+                    label: const Padding(
+                      padding: EdgeInsets.all(14),
+                      child: Text('TUMA (Send)'),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  OutlinedButton.icon(
+                    onPressed: () => _open(context, const ReceiveScreen()),
+                    icon: const Icon(Icons.call_received),
+                    label: const Padding(
+                      padding: EdgeInsets.all(14),
+                      child: Text('POKEA (Receive)'),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextButton.icon(
+                    onPressed: () => _open(context, const HistoryScreen()),
+                    icon: const Icon(Icons.history),
+                    label: const Text('HISTORIA'),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _open(context, const NetworkScreen()),
+                    icon: const Icon(Icons.wifi_tethering),
+                    label: const Text('HOTSPOT / MTANDAO'),
+                  ),
+                  const SizedBox(height: 24),
+                  TextButton(
+                    onPressed: _checking ? null : () => _checkUpdate(silent: false),
+                    child: Text(_checking
+                        ? 'Inaangalia sasisho...'
+                        : (_version.isEmpty
+                            ? 'Angalia sasisho'
+                            : 'Toleo $_version · Angalia sasisho')),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _open(BuildContext context, Widget page) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+  }
+}
+
+/// Skrini ya kufungua (logo) inayoonekana wakati app inafunguka, kisha inafifia
+/// na kuonyesha ukurasa mkuu. Inatumia AnimationController (hakuna Timer).
+class SplashGate extends StatefulWidget {
+  const SplashGate({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<SplashGate> createState() => _SplashGateState();
+}
+
+class _SplashGateState extends State<SplashGate> with SingleTickerProviderStateMixin {
+  static const _bg = Color(0xFF2DD0A7);
+  late final AnimationController _c;
+  bool _done = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2200))
+      ..addStatusListener((st) {
+        if (st == AnimationStatus.completed && mounted) setState(() => _done = true);
+      })
+      ..forward();
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_done) return widget.child;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        widget.child,
+        IgnorePointer(
+          ignoring: false,
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (context, _) {
+              final t = _c.value;
+              // 0 - 0.30: logo inaingia; 0.30 - 0.80: inabaki; 0.80 - 1.0: inafifia.
+              final enter = Curves.easeOutBack.transform((t / 0.30).clamp(0.0, 1.0));
+              final fade = 1.0 - ((t - 0.80) / 0.20).clamp(0.0, 1.0);
+              return Opacity(
+                opacity: fade,
+                child: Container(
+                  color: _bg,
+                  alignment: Alignment.center,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Opacity(
+                        opacity: (t / 0.20).clamp(0.0, 1.0),
+                        child: Transform.scale(
+                          scale: 0.7 + 0.3 * enter,
+                          child: Image.asset(
+                            'assets/logo.png',
+                            width: 220,
+                            height: 220,
+                            filterQuality: FilterQuality.high,
+                            errorBuilder: (_, __, ___) => const SizedBox(width: 220, height: 220),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      SizedBox(
+                        width: 140,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value: t,
+                            minHeight: 4,
+                            backgroundColor: const Color(0x33FFFFFF),
+                            valueColor: const AlwaysStoppedAnimation(Color(0xFF0F2D5E)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
