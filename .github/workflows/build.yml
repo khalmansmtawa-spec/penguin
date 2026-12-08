@@ -113,7 +113,7 @@ jobs:
         continue-on-error: true
       - name: Build APK
         shell: bash
-        run: flutter build apk --release $BUILD_ARGS --dart-define=UPDATE_REPO=${{ github.repository }}
+        run: flutter build apk --release --no-shrink --target-platform android-arm,android-arm64 $BUILD_ARGS --dart-define=UPDATE_REPO=${{ github.repository }}
       - uses: actions/upload-artifact@v4
         with:
           name: PENGUIN-android-apk
