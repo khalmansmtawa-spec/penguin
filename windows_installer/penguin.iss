@@ -1,0 +1,36 @@
+#ifndef MyVersion
+  #define MyVersion "1.0.0"
+#endif
+
+[Setup]
+AppName=PENGUIN
+AppVersion={#MyVersion}
+CloseApplications=yes
+CloseApplicationsFilter=*.exe,*.dll
+PrivilegesRequired=admin
+UsePreviousAppDir=yes
+RestartApplications=no
+DefaultDirName={autopf}\PENGUIN
+DefaultGroupName=PENGUIN
+OutputDir=..\dist
+OutputBaseFilename=PENGUIN-Setup
+SetupIconFile=penguin.ico
+UninstallDisplayIcon={app}\transfer.exe
+Compression=lzma
+SolidCompression=yes
+ArchitecturesInstallIn64BitMode=x64compatible
+
+[Files]
+Source: "..\build\windows\x64\runner\Release\*"; DestDir: "{app}"; Flags: recursesubdirs ignoreversion
+
+[Icons]
+Name: "{group}\PENGUIN"; Filename: "{app}\transfer.exe"
+Name: "{autodesktop}\PENGUIN"; Filename: "{app}\transfer.exe"
+[Run]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""PENGUIN"""; Flags: runhidden
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""PENGUIN"" dir=in action=allow program=""{app}\transfer.exe"" enable=yes profile=any"; Flags: runhidden
+Filename: "{app}\transfer.exe"; Description: "Fungua PENGUIN"; Flags: nowait postinstall skipifsilent runasoriginaluser
+Filename: "{app}\transfer.exe"; Flags: nowait runasoriginaluser; Check: WizardSilent
+
+[UninstallRun]
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""PENGUIN"""; Flags: runhidden
