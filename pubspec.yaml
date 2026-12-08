@@ -1,7 +1,7 @@
 name: transfer
 description: PENGUIN - wireless file transfer between phone and computer without internet.
 publish_to: 'none'
-version: 1.4.0+10
+version: 1.5.0+11
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -12,6 +12,9 @@ dependencies:
   crypto: ^3.0.3
   cryptography: ^2.7.0
   file_picker: ^8.1.2
+  media_kit: ^1.1.11
+  media_kit_video: ^1.2.5
+  media_kit_libs_video: ^1.0.5
   open_filex: ^4.5.0
   package_info_plus: ^8.0.2
   path_provider: ^2.1.4
