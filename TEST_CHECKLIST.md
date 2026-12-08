@@ -15,8 +15,8 @@ Tumia simu moja ya Android na kompyuta moja ya Windows (tablet ikiwezekana).
 - [ ] Njia ya "Andika IP kwa mkono" inafanya kazi
 
 ## C. Faili
-- [ ] Simu -> PC: picha 1 inafika Downloads\PENGUIN
-- [ ] PC -> simu: faili inafika Downloads/PENGUIN kwenye simu
+- [ ] Simu -> PC: picha 1 inafika Desktop\NEW RECEIVED
+- [ ] PC -> simu: faili inafika folda ya NEW RECEIVED kwenye hifadhi ya simu
 - [ ] Faili kubwa (zaidi ya 500 MB) inafika kamili
 - [ ] Faili nyingi kwa pamoja
 - [ ] Jina lililopo tayari linakuwa "jina (1).ext"
