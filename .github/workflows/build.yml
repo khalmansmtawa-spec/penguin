@@ -73,6 +73,24 @@ jobs:
           grep -n "minSdk" android/app/build.gradle* || true
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.WRITE_SETTINGS" android:maxSdkVersion="25"/>\n    <application#' $M
+      - name: Configure manifest (access to all files)
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          perms = (
+              '<uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"/>\n    '
+              '<uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32"/>\n    '
+              '<uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29"/>\n    '
+              '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>\n    '
+              '<uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>\n    '
+              '<uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>\n    '
+              '<application')
+          s = s.replace('<application', perms, 1)
+          s = s.replace('<application ', '<application android:requestLegacyExternalStorage="true" ', 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          grep -n "EXTERNAL_STORAGE\|READ_MEDIA\|requestLegacy" android/app/src/main/AndroidManifest.xml
       - name: Configure manifest (in-app updates)
         run: |
           python3 - <<'PY'
