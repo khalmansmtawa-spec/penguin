@@ -79,3 +79,13 @@ Tumia simu moja ya Android na kompyuta moja ya Windows (tablet ikiwezekana).
 - [ ] Android 12 na chini: Location ikiwa imezimwa, ukurasa unafunguka mara moja tu, kisha app inaendelea.
 - [ ] Android 5-9 (TUMA) na Windows (TUMA): hakuna kisanduku chochote, OTP tu.
 - [ ] Android 10+ (TUMA): kisanduku kimoja cha mfumo cha \"Connect\" (Android haiwezi kuondolewa).
+
+## FAILI ZANGU (kufungua faili zote)
+- [ ] Android: FAILI ZANGU > Hifadhi ya kifaa > RUHUSU > washa "All files access" > rudi, folda zinaonekana (Download, DCIM, SD card).
+- [ ] Pokea faili (picha, txt, pdf, mp4, docx) kisha FAILI ZANGU > Zilizopokelewa: kila moja inafunguka.
+- [ ] Picha: zoom kwa vidole, kuteleza kushoto/kulia kati ya picha za folda.
+- [ ] txt/json/csv/log: yanaonekana na yanaweza kuchaguliwa/kunakiliwa.
+- [ ] PDF/video/audio/docx/apk/zip: zinafunguka kwa app ya mfumo.
+- [ ] Windows: drives (C:, D:...) na Downloads/Documents/Desktop zinaonekana; faili linafunguka.
+- [ ] Kitufe cha "Chagua faili la kufungua" (juu kulia) kinafungua faili lolote.
+- [ ] HISTORIA: gusa faili lililopokelewa, linafunguka.
