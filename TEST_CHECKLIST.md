@@ -116,3 +116,13 @@ Tumia simu moja ya Android na kompyuta moja ya Windows (tablet ikiwezekana).
 - [ ] Sauti ikiendelea skrini ikizimwa (Android): angalia na nitumie matokeo (haina notification ya kudhibiti bado).
 - [ ] Faili isiyochezeka: ujumbe wa kosa + kitufe cha FUNGUA kwa app nyingine.
 - [ ] Ukubwa wa APK mpya (utaongezeka kwa sababu ya maktaba za video) - sawa kwa matumizi?
+
+## Kuunganisha vifaa (ngazi ya njia mbadala za kiotomatiki)
+- [ ] Simu <-> simu (Android 10+ POKEA, Android 10+ TUMA): OTP tu, inaunganika bila kuandika kingine.
+- [ ] Android 10+ TUMA -> Android 8 au 9 POKEA: POKEA inatafuta hotspot ya TUMA yenyewe (hadi ~65s); TUMA ikishindwa kujiunga inawasha hotspot yake na POKEA inajiunga.
+- [ ] Android 5-7 (zamani) kama POKEA au TUMA: hotspot ya OTP inawashwa (ruhusu "Modify system settings" mara moja).
+- [ ] Windows TUMA -> simu POKEA: Windows inasubiri na kujaribu mara kadhaa (hadi ~18s) badala ya kushindwa mara moja.
+- [ ] Windows POKEA <- simu TUMA: kompyuta inajiunga na hotspot ya simu yenyewe.
+- [ ] Kila njia ikishindwa: ujumbe wa msaada unaonekana na unahesabu sekunde; ukiunganisha Wi-Fi kwa mkono PENGUIN inaendelea yenyewe.
+- [ ] Vifaa vyote kwenye router/hotspot moja: vinaunganika mara moja bila hotspot ya ziada.
+- [ ] Ikishindikana kabisa: "Andika IP kwa mkono" bado inafanya kazi.
