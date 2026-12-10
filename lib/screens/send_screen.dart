@@ -1,0 +1,198 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../core/hotspot.dart';
+import '../core/incoming.dart';
+import '../core/pglog.dart';
+import '../core/sender_service.dart';
+import 'connected_panel.dart';
+import 'receive_screen.dart' show deviceDisplayName;
+import '../core/i18n.dart';
+
+class SendScreen extends StatefulWidget {
+  const SendScreen({super.key});
+
+  @override
+  State<SendScreen> createState() => _SendScreenState();
+}
+
+class _SendScreenState extends State<SendScreen> {
+  final _otp = TextEditingController();
+  final _ip = TextEditingController();
+  final IncomingFiles _incoming = IncomingFiles();
+  ReverseListener? _reverse;
+  bool _busy = false;
+  bool _showIp = false;
+  String? _error;
+  String? _status;
+  PairResult? _result;
+  SendSession? _session;
+
+  @override
+  void dispose() {
+    _otp.dispose();
+    _ip.dispose();
+    _reverse?.stop();
+    _incoming.dispose();
+    HotspotService.leaveOtp();
+    HotspotService.stopOtp(); // zima hotspot tuliyowasha kama POKEA ni kompyuta
+    super.dispose();
+  }
+
+  Future<void> _connect() async {
+    final otp = _otp.text.trim();
+    if (otp.length != 6) {
+      setState(() => _error = tr('Andika OTP ya tarakimu 6.'));
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+      _status = tr('Inatafuta kifaa cha POKEA...');
+    });
+    final name = deviceDisplayName();
+    final ip = _ip.text.trim();
+
+    // Seva ndogo ili mpokeaji naye aweze kutuma faili kurudi kwetu.
+    await _reverse?.stop();
+    final reverse = ReverseListener(_incoming);
+    final reverseOk = await reverse.start();
+    final rPort = reverseOk ? reverse.port : null;
+    final rToken = reverseOk ? reverse.token : null;
+
+    final r = (_showIp && ip.isNotEmpty)
+        ? await SenderService.pairWithIp(ip, otp, name,
+            reversePort: rPort, reverseToken: rToken)
+        : await SenderService.connectByOtp(otp, name,
+            reversePort: rPort,
+            reverseToken: rToken,
+            onStatus: (s) {
+              if (mounted) setState(() => _status = s);
+            });
+    if (!mounted) {
+      await reverse.stop();
+      return;
+    }
+    setState(() {
+      _busy = false;
+      _status = null;
+      if (r.ok) {
+        reverse.key = r.key;
+        _reverse = reverse;
+        _result = r;
+        _session = SendSession(r.device!, r.token!, name, r.key!);
+      } else {
+        reverse.stop();
+        _error = errorText(r.error);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: Text(tr('TUMA'))),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: _result != null
+                ? ConnectedPanel(
+                    peerName: _result!.peerName ?? '',
+                    incoming: _incoming,
+                    session: _session,
+                  )
+                : Padding(padding: const EdgeInsets.all(24), child: _form(cs)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _form(ColorScheme cs) {
+    return SingleChildScrollView(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SizedBox(height: 24),
+          Text(tr('Andika OTP inayoonekana kwenye kifaa cha POKEA'),
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 16)),
+          const SizedBox(height: 4),
+          Text(tr('Hakuna haja ya kuscan QR: PENGUIN itajiunganisha yenyewe kwenye hotspot ya POKEA.'),
+              textAlign: TextAlign.center, style: TextStyle(fontSize: 13, color: cs.outline)),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _otp,
+            enabled: !_busy,
+            keyboardType: TextInputType.number,
+            textAlign: TextAlign.center,
+            maxLength: 6,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            style: const TextStyle(fontSize: 40, letterSpacing: 8, fontWeight: FontWeight.bold),
+            decoration: const InputDecoration(
+              border: OutlineInputBorder(),
+              hintText: '000000',
+              counterText: '',
+            ),
+            onSubmitted: (_) => _connect(),
+          ),
+          const SizedBox(height: 8),
+          CheckboxListTile(
+            value: _showIp,
+            onChanged: _busy ? null : (v) => setState(() => _showIp = v ?? false),
+            title: Text(tr('Andika IP kwa mkono')),
+            subtitle: Text(tr('Tumia kama kuunganisha kwa OTP hakufanyi kazi')),
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: EdgeInsets.zero,
+          ),
+          if (_showIp)
+            TextField(
+              controller: _ip,
+              enabled: !_busy,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: tr('IP ya kifaa cha POKEA (mf. 192.168.43.1)'),
+              ),
+            ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: _busy ? null : _connect,
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: _busy
+                  ? const SizedBox(
+                      height: 20,
+                      width: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2))
+                  : Text(tr('UNGANISHA')),
+            ),
+          ),
+          if (_busy && _status != null) ...[
+            const SizedBox(height: 16),
+            Text(_status!,
+                textAlign: TextAlign.center, style: TextStyle(color: cs.outline)),
+          ],
+          if (_error != null) ...[
+            const SizedBox(height: 16),
+            Text(_error!, textAlign: TextAlign.center, style: TextStyle(color: cs.error)),
+            if (!PgLog.isEmpty)
+              TextButton.icon(
+                onPressed: () async {
+                  await PgLog.copy();
+                  if (mounted) {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(tr('Ripoti imenakiliwa'))));
+                  }
+                },
+                icon: const Icon(Icons.copy, size: 18),
+                label: Text(tr('Nakili ripoti ya tatizo')),
+              ),
+          ],
+        ],
+      ),
+    );
+  }
+}
