@@ -53,18 +53,21 @@ jobs:
                   maven { url = uri(mirror) }
               }
           }
-          allprojects {
-              buildscript.repositories {
-                  maven { url = uri(mirror) }
-              }
-              repositories {
-                  maven { url = uri(mirror) }
-              }
-              afterEvaluate { p ->
-                  if (p.plugins.hasPlugin('com.android.library')) {
-                      p.android.compileSdk = 36
-                  }
-              }
+          // Only the app build: Flutter's own included build forbids project repositories
+          if (gradle.parent == null) {
+            allprojects {
+                buildscript.repositories {
+                    maven { url = uri(mirror) }
+                }
+                repositories {
+                    maven { url = uri(mirror) }
+                }
+                afterEvaluate { p ->
+                    if (p.plugins.hasPlugin('com.android.library')) {
+                        p.android.compileSdk = 36
+                    }
+                }
+            }
           }
           GRADLE
           cat >> ~/.gradle/gradle.properties <<'PROPS'
