@@ -51,6 +51,9 @@ jobs:
           gradle.beforeSettings { settings ->
               settings.pluginManagement.repositories {
                   maven { url = uri(mirror) }
+                  // Adding any repo removes Gradle's default plugin portal, so put it back (needed for kotlin-dsl)
+                  gradlePluginPortal()
+                  google()
               }
           }
           // Only the app build: Flutter's own included build forbids project repositories
