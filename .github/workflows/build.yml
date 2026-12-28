@@ -121,6 +121,7 @@ jobs:
               '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>\n    '
               '<uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>\n    '
               '<uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>\n    '
+              '<uses-permission android:name="android.permission.READ_CONTACTS"/>\n    '
               '<application')
           s = s.replace('<application', perms, 1)
           s = s.replace('<application ', '<application android:requestLegacyExternalStorage="true" ', 1)
