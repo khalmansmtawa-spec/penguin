@@ -18,6 +18,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Imefungwa: Flutter 3.35+ haiungi mkono Android chini ya API 24
+          flutter-version: '3.32.8'
           cache: true
       - name: Version from tag
         shell: bash
@@ -157,6 +159,13 @@ jobs:
             sleep $((i * 45))
           done
           exit 1
+      - name: Verify APK still supports Android 5.0 (API 21)
+        shell: bash
+        run: |
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt | sort -V | tail -1)
+          INFO=$("$AAPT" dump badging build/app/outputs/flutter-apk/app-release.apk)
+          echo "$INFO" | grep -i "sdkVersion"
+          echo "$INFO" | grep -q "^sdkVersion:'21'" || { echo "::error::minSdk si 21"; exit 1; }
       - uses: actions/upload-artifact@v4
         with:
           name: PENGUIN-android-apk
@@ -169,6 +178,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          # Imefungwa: Flutter 3.35+ haiungi mkono Android chini ya API 24
+          flutter-version: '3.32.8'
           cache: true
       - name: Version from tag
         shell: bash
