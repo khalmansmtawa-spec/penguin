@@ -160,6 +160,19 @@ jobs:
           open(p, 'w', encoding='utf-8').write(s)
           PY
           grep -n "FOREGROUND\|PenguinConnectionService" android/app/src/main/AndroidManifest.xml
+      - name: Configure manifest (receive shared text)
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          f = ('<intent-filter><action android:name="android.intent.action.SEND"/>'
+               '<category android:name="android.intent.category.DEFAULT"/>'
+               '<data android:mimeType="text/plain"/></intent-filter>\n        </activity>')
+          s = s.replace('</activity>', f, 1)
+          s = s.replace('android:launchMode="singleTop"', 'android:launchMode="singleTask"')
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          grep -n "action.SEND\|launchMode" android/app/src/main/AndroidManifest.xml
       - run: flutter pub get
       - name: Run tests
         run: flutter test
