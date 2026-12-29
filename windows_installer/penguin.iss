@@ -7,11 +7,12 @@ AppName=PENGUIN
 AppVersion={#MyVersion}
 CloseApplications=yes
 CloseApplicationsFilter=*.exe,*.dll
-PrivilegesRequired=admin
+PrivilegesRequired=lowest
 UsePreviousAppDir=yes
 RestartApplications=no
-DefaultDirName={autopf}\PENGUIN
+DefaultDirName={localappdata}\PENGUIN
 DefaultGroupName=PENGUIN
+PrivilegesRequiredOverridesAllowed=commandline dialog
 OutputDir=..\dist
 OutputBaseFilename=PENGUIN-Setup
 SetupIconFile=penguin.ico
@@ -30,10 +31,10 @@ Name: "{group}\PENGUIN"; Filename: "{app}\transfer.exe"; IconFilename: "{app}\pe
 Name: "{autodesktop}\PENGUIN"; Filename: "{app}\transfer.exe"; IconFilename: "{app}\penguin.ico"
 [Run]
 Filename: "{sys}\ie4uinit.exe"; Parameters: "-show"; Flags: runhidden skipifdoesntexist
-Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""PENGUIN"""; Flags: runhidden
-Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""PENGUIN"" dir=in action=allow program=""{app}\transfer.exe"" enable=yes profile=any"; Flags: runhidden
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""PENGUIN"""; Flags: runhidden; Check: IsAdminInstallMode
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall add rule name=""PENGUIN"" dir=in action=allow program=""{app}\transfer.exe"" enable=yes profile=any"; Flags: runhidden; Check: IsAdminInstallMode
 Filename: "{app}\transfer.exe"; Description: "Fungua PENGUIN"; Flags: nowait postinstall skipifsilent runasoriginaluser
 Filename: "{app}\transfer.exe"; Flags: nowait runasoriginaluser; Check: WizardSilent
 
 [UninstallRun]
-Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""PENGUIN"""; Flags: runhidden
+Filename: "{sys}\netsh.exe"; Parameters: "advfirewall firewall delete rule name=""PENGUIN"""; Flags: runhidden; Check: IsAdminInstallMode
