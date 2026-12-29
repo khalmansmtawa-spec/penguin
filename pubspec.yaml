@@ -25,6 +25,11 @@ dependencies:
   image: ^4.2.0
   zxing2: ^0.2.3
 
+# Android 5.0+ (minSdk 21): matoleo mapya ya camera_android_camerax yanatumia
+# CameraX 1.5 inayohitaji API 23, na build ya APK inashindikana. USIONDOE.
+dependency_overrides:
+  camera_android_camerax: 0.6.17+1
+
 dev_dependencies:
   flutter_lints: ^3.0.0
 
