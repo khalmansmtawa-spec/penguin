@@ -9,6 +9,8 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  camera: ^0.11.0
+  camera_windows: ^0.2.6
   crypto: ^3.0.3
   cryptography: ^2.7.0
   file_picker: ^8.1.2
@@ -20,6 +22,8 @@ dependencies:
   path_provider: ^2.1.4
   permission_handler: ^11.3.1
   qr_flutter: ^4.1.0
+  image: ^4.2.0
+  zxing2: ^0.2.3
 
 dev_dependencies:
   flutter_lints: ^3.0.0
