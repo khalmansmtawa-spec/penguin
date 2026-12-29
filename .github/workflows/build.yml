@@ -128,6 +128,22 @@ jobs:
           open(p, 'w', encoding='utf-8').write(s)
           PY
           grep -n "EXTERNAL_STORAGE\|READ_MEDIA\|requestLegacy" android/app/src/main/AndroidManifest.xml
+      - name: Configure manifest (camera for QR scanning)
+        run: |
+          python3 - <<'PY'
+          p = 'android/app/src/main/AndroidManifest.xml'
+          s = open(p, encoding='utf-8').read()
+          s = s.replace('<manifest ', '<manifest xmlns:tools="http://schemas.android.com/tools" ', 1)
+          # Plugin ya kamera inaweka maxSdkVersion=28; yetu (29) ndiyo itumike
+          s = s.replace('android:maxSdkVersion="29"/>', 'android:maxSdkVersion="29" tools:replace="android:maxSdkVersion"/>', 1)
+          cam = ('<uses-permission android:name="android.permission.CAMERA"/>\n    '
+                 '<uses-feature android:name="android.hardware.camera" android:required="false"/>\n    '
+                 '<uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>\n    '
+                 '<application')
+          s = s.replace('<application', cam, 1)
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          grep -n "CAMERA\|uses-feature\|tools:replace" android/app/src/main/AndroidManifest.xml
       - name: Configure manifest (in-app updates)
         run: |
           python3 - <<'PY'
